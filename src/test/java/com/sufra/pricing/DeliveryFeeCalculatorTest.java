@@ -1,6 +1,9 @@
+
 package com.sufra.pricing;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DeliveryFeeCalculatorTest {
@@ -8,18 +11,20 @@ class DeliveryFeeCalculatorTest {
     private final DeliveryFeeCalculator calculator =
             new DeliveryFeeCalculator();
 
-    @Test
-    void freeDeliveryAtExactly300() {
-        assertEquals(0L, calculator.feeFor(30_000L, 9));
-    }
-
-    @Test
-    void deliveryFeeJustBelow300() {
-        assertEquals(4_000L, calculator.feeFor(29_999L, 9));
-    }
-
-    @Test
-    void freeDeliveryJustAbove300() {
-        assertEquals(0L, calculator.feeFor(30_001L, 9));
+    @ParameterizedTest
+    @CsvSource({
+            "30000, 9, 0",
+            "29999, 9, 4000",
+            "30001, 9, 0"
+    })
+    void shouldCalculateDeliveryFee(
+            long cartValue,
+            int distance,
+            long expectedFee
+    ) {
+        assertEquals(
+                expectedFee,
+                calculator.feeFor(cartValue, distance)
+        );
     }
 }
